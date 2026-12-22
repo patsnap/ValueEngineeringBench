@@ -1,24 +1,3 @@
----
-license: cc-by-nc-4.0
-pretty_name: PatSnap DeepCost Bench
-language:
-- zh
-- en
-tags:
-- benchmark
-- engineering
-- cost-reduction
-- bill-of-materials
-- agents
-size_categories:
-- n<1K
-configs:
-- config_name: default
-  data_files:
-  - split: test
-    path: data/test.parquet
----
-
 # DeepCost Bench: Evaluating AI Agents for Household Appliance Cost Reduction under Functional Constraints
 
 English · [简体中文](README.zh.md) · [Parquet](data/test.parquet) · [JSONL](data/test.jsonl) · [Scorer](evaluation/score.py)
