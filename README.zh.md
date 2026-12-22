@@ -2,14 +2,14 @@
 
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong> ·
-  <a href="https://huggingface.co/collections/PatSnap/engineeringagentbench-6b28e28c4ef2c41aa1ebd227">Hugging Face 数据集合集</a>
+  <a href="https://huggingface.co/collections/PatSnap/engineeringagentbench-6b28e28c4ef2c41aa1ebd227">🤗 Hugging Face 数据集合集</a>
 </p>
 
 EngineeringAgentBench 评测 AI 智能体解决真实工程问题的能力。首个场景 **DeepCost** 要求智能体在保持家电产品功能的前提下，降低指定零部件的成本。
 
-| 场景 | 测试任务 | 语言 | 输入 | 输出 | 数据集 |
+| 场景 | 测试任务 | 语言 | 输入 | 输出 | Hugging Face |
 | --- | ---: | --- | --- | --- | --- |
-| [DeepCost 家电降本](deepcost-bench/README.zh.md) | 204 | 中文 150，英文 54 | 降本需求和 Excel 物料清单 | 每题 5 个按推荐顺序排列的方案 | [Hugging Face](https://huggingface.co/datasets/PatSnap/deepcost-bench) |
+| [DeepCost 家电降本](deepcost-bench/README.zh.md) | 204 | 中文 150，英文 54 | 降本需求和 Excel 物料清单 | 每题 5 个按推荐顺序排列的方案 | [🤗 查看](https://huggingface.co/datasets/PatSnap/deepcost-bench) |
 
 以 [DC-0061](deepcost-bench/asset/DC-0061_BOM.xlsx) 为例，新风机室外进风管的成本需降低至少 10%。方案还需说明改动对通风、密封和耐候性的影响，以及如何验证节约额。
 

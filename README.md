@@ -2,14 +2,14 @@
 
 <p align="center">
   <strong>English</strong> · <a href="README.zh.md">简体中文</a> ·
-  <a href="https://huggingface.co/collections/PatSnap/engineeringagentbench-6b28e28c4ef2c41aa1ebd227">Hugging Face collection</a>
+  <a href="https://huggingface.co/collections/PatSnap/engineeringagentbench-6b28e28c4ef2c41aa1ebd227">🤗 Hugging Face collection</a>
 </p>
 
 EngineeringAgentBench evaluates how AI agents solve real-world engineering tasks. The first scenario, **DeepCost**, asks agents to reduce the cost of a household appliance component while preserving product functions.
 
-| Scenario | Test cases | Languages | Inputs | Required output | Dataset |
+| Scenario | Test cases | Languages | Inputs | Required output | Hugging Face |
 | --- | ---: | --- | --- | --- | --- |
-| [DeepCost](deepcost-bench/) | 204 | 150 Chinese, 54 English | Cost request and Excel BOM | Five ranked proposals per case | [Hugging Face](https://huggingface.co/datasets/PatSnap/deepcost-bench) |
+| [DeepCost](deepcost-bench/) | 204 | 150 Chinese, 54 English | Cost request and Excel BOM | Five ranked proposals per case | [🤗 View](https://huggingface.co/datasets/PatSnap/deepcost-bench) |
 
 For example, [DC-0061](deepcost-bench/asset/DC-0061_BOM.xlsx) asks for a 10% cost reduction on an outdoor air intake duct. A proposal should explain how the change affects airflow, sealing and weather resistance, and how to verify its savings.
 
