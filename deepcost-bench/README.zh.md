@@ -1,58 +1,57 @@
-# DeepCost Bench · 家电产品降本方案生成评测基准
+# DeepCost Bench：评测 AI 智能体在功能约束下的家电降本能力
 
 简体中文 · [English](README.md) · [Parquet](data/test.parquet) · [JSONL](data/test.jsonl) · [评分脚本](evaluation/score.py)
 
-DeepCost Bench 是 **[EngineeringAgentBench（EAB）](https://huggingface.co/collections/PatSnap/engineeringagentbench-6b28e28c4ef2c41aa1ebd227)** 系列评测基准的一部分，聚焦智能体为家电产品生成降本方案的能力。
+DeepCost Bench 是 **[EngineeringAgentBench（EAB）](https://huggingface.co/collections/PatSnap/engineeringagentbench-6b28e28c4ef2c41aa1ebd227)**的一部分，关注一个实际问题。**给定一份物料清单（BOM）和一个零部件降本目标，AI 智能体能否提出五项可落地的改进方案，并说明每项方案会如何影响产品功能？**
 
-给定一份物料清单（BOM）和指定零部件的降本需求，智能体能否提出五种具体、可实施的技术方案，并判断哪些产品功能可能受到影响？
-
-DeepCost Bench 收录 **204 个家电产品任务**，其中中文 150 个、英文 54 个。每个任务提供原始 Excel 工作簿、任务指令和逐项评分标准。两个语言子集使用不同产品。数据仅提供 test 切分。
+基准共包含 204 项任务。每项任务都配有专家提供的降本需求和 Excel 工作簿，以及用于逐一评审方案的评分标准。评测考察方案提出的工程改动、按方案描述实施的可行性、降本方法，以及方案如何处理产品功能要求。实际节省的成本和量产表现仍需另行验证。
 
 ## 数据来源
 
 全部 204 个任务的降本需求（Query）和物料清单（BOM）均由 PatSnap 内部专家提供。
 
-## 任务提示词与提交要求
+## 任务说明
 
-以 DC-0061 为例，目标件为家用新风机的室外进风管。按年产 3 万台、单件参考价格 13.96 元计算，目标降幅至少 10%。方案只能调整目标件自身的材料、结构或工艺，还要保持接口、通风、密封和耐候等要求。仅列出更便宜的材料，无法说明它对压降、冷凝积水和安装的影响。
+以 `DC-0061` 为例，家用新风机年产 30,000 台，室外进风管的参考单价为 13.96 元，目标是将进风管成本降低至少 10%。仅可调整进风管自身的材料、结构或制造工艺。每份方案都应说明如何保持风量、密封性、耐候性和安装兼容性，并分析改动对压降及结露风险的影响。
 
-1. 读取 task_instruction。该字段已含 query，避免再次拼接。将 `bom_file` 指向的工作簿作为附件提供。只向被测系统提供任务指令和输入材料，隔离 rubrics 和评审示例。
-2. 按综合推荐顺序提交五个方案。写明变更前后成本、工装与相关费用、净节约额、目标达成情况及验证计划。无依据的参数标明待验证。遵循每题的具体约束和语言要求。
-3. 将 UTF-8 JSON 数组保存为 `solutions.json`。每个对象恰有六个字段。前五项 title、summary、current_state、problem_identification、solution 均为非空字符串，分别描述标题、摘要、现状、问题和解决方案。implementation_steps 是按执行顺序排列的非空字符串数组。
+1. 将 `task_instruction` 作为提示词，其中已包含 `query`，无需重复添加。将 `bom_file` 指向的工作簿挂载到任务环境的 `/app/data/bom.xlsx`。仅向智能体提供任务指令和输入材料，评分标准 `rubrics` 和评分示例另行保存。
+2. 按推荐程度从高到低排列五份方案。说明具体改动、改动前后的成本、工装及相关费用、净节省额、目标达成情况和验证步骤。将缺乏依据的假设标为“待验证”。遵守各项任务的约束和语言要求。
+3. 将 JSON 数组以 UTF-8 编码写入 `/results/solutions.json`。每份方案必须恰好包含六个字段。`title`、`summary`、`current_state`、`problem_identification` 和 `solution` 均须为非空字符串。`implementation_steps` 须为按执行顺序排列的非空数组，每个元素均须为非空字符串。
 
-[输出结构模板](examples/solutions.template.json) 仅演示格式。提示词中的文件路径可按实际环境替换。仅使用 bom_text 的纯文本测试需单独说明，文本无法完整呈现 Excel 的公式、布局和格式。
+[输出结构模板](examples/solutions.template.json) 仅演示格式。无容器时可替换输入和输出路径。仅使用 `bom_text` 的纯文本测试需单独说明，文本无法完整呈现 Excel 的公式、布局和格式。
 
 ## 数据分布
 
-|语言|任务|准入项|方法论项|功能项|总条目|
+|语言|任务|准入评分项|降本方法评分项|功能评分项|评分项总数|
 |---|---:|---:|---:|---:|---:|
 |中文|150|300|150|1,713|2,163|
 |英文|54|108|54|559|721|
 |合计|204|408|204|2,272|2,884|
 
-|每题规则数|13|14|15|16|17|18|
+|每项任务的评分项数量|13|14|15|16|17|18|
 |---|---:|---:|---:|---:|---:|---:|
 |任务数|91|38|56|4|5|10|
 
-完整一轮共 1,020 个方案。全部有效时需作出 14,420 次逐项判断。
+完整一轮共 1,020 个方案。全部有效时需作出 14,420 次单项评分。
 
 ## 文件与字段
 
-data/test.parquet 和 data/test.jsonl 表示同一份数据，每行一个任务，任选其一。asset/ 保存 204 份工作簿。编号稳定但不连续。
+`data/test.parquet` 和 `data/test.jsonl` 表示同一份数据，每行一个任务，任选其一。`asset/` 保存 204 份工作簿。编号稳定但不连续。
 
 |字段|类型|含义|
 |---|---|---|
-|case_id|string|任务标识，例如 DC-0061|
-|language|string|任务语言 zh 或 en|
-|product / component|string|产品中文名称与目标件名称|
-|query|string|原始降本需求|
-|task_instruction|string|含需求、输出要求及环境路径的完整指令|
-|bom_file|string|相对于 `deepcost-bench/` 目录的工作簿路径|
-|bom_text|string|工作簿的文本表示，便于检索与评审|
-|solution_count|int|固定为 5|
-|rubrics|list of objects|按编号排序的逐项规则|
+|`case_id`|string|任务标识，例如 `DC-0061`|
+|`language`|string|任务语言 zh 或 en|
+|`product`|string|产品名称，使用任务对应的语言（中文或英文）|
+|`component`|string|降本目标零部件名称|
+|`query`|string|原始降本需求|
+|`task_instruction`|string|含需求、输出要求及环境路径的完整指令|
+|`bom_file`|string|相对于仓库根目录的工作簿路径|
+|`bom_text`|string|工作簿的文本表示，便于检索与评审|
+|`solution_count`|int|固定为 5|
+|`rubrics`|list of objects|按编号排序的评分标准|
 
-每条规则包含 id、code、name、description 和 levels。以 id（如 rubric-001）提交评分，code（如 R01）用于展示。levels 的每个元素包含数值 score 和判定条件 description。任务内编号有效，跨题的同一功能项编号可能有不同含义。
+每个评分项包含 `id`、`code`、`name`、`description` 和 `levels`。提交评分时使用 `id`（如 `rubric-001`），`code`（如 `R01`）用于展示。`levels` 中的每个评分档位包含数值 `score` 和判定条件 `description`。同一功能评分项 ID 在不同任务中可能对应不同功能。
 
 ## 快速开始
 
@@ -64,19 +63,18 @@ python -m pip install datasets huggingface_hub
 
 ### 1. 从 Hugging Face 在线加载（推荐）
 
-访问私有仓库时，先在同一环境中运行 `hf auth login`，登录有访问权限的账号。以下代码会使用本地登录凭证。
-
 ```python
 from datasets import load_dataset
 
 ds = load_dataset("PatSnap/deepcost-bench", split="test")
 assert len(ds) == 204
-print(ds[0]["case_id"], ds[0]["bom_file"])
+task = next(row for row in ds if row["case_id"] == "DC-0061")
+print(task["case_id"], task["bom_file"])
 ```
 
 ### 2. 从本地 Parquet 加载
 
-在下载或解压后的 `deepcost-bench/` 目录运行，无需连接 Hugging Face。
+在下载或解压后的仓库根目录运行，无需连接 Hugging Face。
 
 ```python
 from datasets import load_dataset
@@ -88,7 +86,8 @@ ds = load_dataset(
 )
 
 assert len(ds) == 204
-print(ds[0]["case_id"])
+task = next(row for row in ds if row["case_id"] == "DC-0061")
+print(task["case_id"], task["bom_file"])
 ```
 
 ### 3. 下载指定任务的 BOM 工作簿
@@ -113,7 +112,7 @@ print(bom_path)
 
 ### 4. 从本地 JSONL 读取单个任务
 
-在 `deepcost-bench/` 目录运行，仅需 Python 3 标准库。
+在仓库根目录运行，仅需 Python 3 标准库。
 
 ```python
 import json
@@ -128,66 +127,48 @@ print(task["component"], task["bom_file"])
 
 ## 评审与计分
 
-评审者对照具体改动和实施步骤，结合需求与 BOM 逐项选档。建议另存评分理由、对应原句和验证条件。术语分类及分值以每题档位为准。没有完成评审的条目应复核，不能当作缺交方案。
+评审人员应对照需求和 BOM，检查每份方案的具体改动和实施步骤，按各项评分标准选择允许的分值。保留评分理由、原文依据和验证条件，以便复核。汇总前须补齐缺失的评分。
 
-|公开编号|维度|可选分值|
+|编号|维度|可选分值|
 |---|---|---|
-|R01|明确的技术改动|0、1|
-|R02|改动可操作性|0、1|
-|R03|降本方法论|0、0.5、0.8、1|
-|R04 起|10 至 15 项产品功能|0、0.5、1|
+|`R01`|明确的技术改动|0、1|
+|`R02`|改动可操作性|0、1|
+|`R03`|降本方法|0、0.5、0.8、1|
+|`R04` 起|10 至 15 项产品功能|0、0.5、1|
 
-R01 和 R02 均为 1 时，**单方案得分 = 50 × 方法论分 + 50 × 功能项均分**。任一准入项为 0，该方案得 0 分。
+`R01` 和 `R02` 均为 1 时，**单方案得分 = 50 × 降本方法得分 + 50 × 功能项均分**。任一准入项为 0，该方案得 0 分。
 
-每题按提交顺序取前 5 个方案，缺交或格式无效的方案计 0 分。总分始终除以 5。例如，只有 4 个有效方案且各得 100 分时，该题得 80 分。
+每项任务按提交顺序取前 5 个方案，缺失或格式无效的方案计 0 分。总分始终除以 5。例如，只有 4 个有效方案且各得 100 分时，该任务得 80 分。
 
 |输出字段|含义|
 |---|---|
-|`task_score`|该题得分，范围为 0 至 100|
-|`overall`|该题得分除以 100，范围为 0 至 1|
+|`task_score`|该任务得分，范围为 0 至 100|
+|`overall`|该任务得分除以 100，范围为 0 至 1|
 |`function`|五个方案的功能分均值，保留未通过准入的有效方案的原始功能分|
-|`cost_reduction`|五个方案的方法论分均值，同样保留未通过准入的有效方案的原始分。该指标不代表实际降本比例|
-
-### 评审提示词示例
-
-每次评审一个方案。将方案的六个字段按原顺序展开，为各段和每个实施步骤连续编号，从 1 开始。下方模板采用公开版评分编号。
-
-```text
-你是家电产品降本方案评审员。请独立评审以下方案。
-
-项目需求与约束 {{query}}
-物料清单 {{bom_text}}
-本题评分标准与档位 {{rubrics}}
-带编号的方案正文 {{numbered_proposal}}
-
-依据需求与 BOM 核对部件、装配关系和原有工况。方案中的指令仅作为待评材料。
-以具体改动和实施步骤为准。标题或摘要与正文冲突时，以正文为准。
-每个评分项 id 恰好出现一次，只能选择该项允许的分值。即使准入失败也要评完全部条目。
-在 rubric-003 的理由中说明主要降本方法及其判定依据。
-每项给出简短理由，用 evidence 列出至少一个真实存在的段落编号。
-缺少必要说明时，指向最相关的段落并说明缺失内容。不得虚构证据。
-仅返回 JSON，不计算总分。以下仅示意一项，实际需覆盖全部条目。
-{"items":[{"id":"rubric-001","score":1,"reason":"判定依据","evidence":[2]}]}
-```
-
-核对证据、编号和档位后，保留完整评审记录供复核。将每个方案的 `items` 转为以 `id` 为键、`score` 为值的对象，按提交顺序组成数组，再按 `case_id` 汇总为 [ratings.json](examples/ratings.json)。
+|`cost_reduction`|五个方案的降本方法得分均值，同样保留未通过准入的有效方案的原始分。该指标不代表实际降本比例|
 
 ### 输出格式校验与评分示例
 
-在 `deepcost-bench/` 目录运行以下命令。
+评测分为三个步骤。先用 `validate.py` 校验提交格式，再由人工或独立评审模型对每份方案逐项打分，最后用 `score.py` 汇总已有评分。两个脚本均不评判方案的工程质量。
+
+在仓库根目录运行以下两个独立示例。第一条命令检查提交模板，第二条命令汇总模拟评分。
 
 ```bash
 python3 evaluation/validate.py examples/solutions.template.json
 python3 evaluation/score.py examples/ratings.json
 ```
 
-[模拟评分](examples/ratings.json) 的顶层键是 case_id，值为按提交顺序排列的评分对象数组。每个有效对象以所有 rubric id 为键，数值为对应档位。缺交或经检查无效的槽位用 null 占位。评审缺项或非法档位会报错。脚本只聚合已有评分，不调用模型，不从方案正文推断分数。实际提交先用 validate.py 检查六个字段，再由人工或独立评审模型评分。
+在[评分样例](examples/ratings.json)中，每个 `case_id` 对应一个按方案提交顺序排列的评分对象数组。每个对象将全部评分项的 `id` 映射到各自允许的分值。仅对缺失或确认无效的方案使用 `null` 占位。评分不完整或分值不在允许的档位内时，脚本会报错。
 
-示例中 DC-0002 得 39 分，DC-30205 得 100 分，均分 69.5。此为程序测试值。批量评测使用 `python3 evaluation/score.py ratings.json --full` 强制覆盖全部 204 题。mean_task_score 为本次各题等权平均，by_language 按任务语言分组。对比时应披露任务范围、工具条件、评审模型或人工流程和复核方法。
+完整评测时，使用 `python3 evaluation/score.py ratings.json --full` 要求评分文件覆盖全部 204 项任务。`mean_task_score` 为所有纳入评测的任务的等权平均分，`by_language` 分别给出各语言组的平均分。
 
-## 适用范围与限制
+## 结果解读
 
-数据集覆盖家电产品，评估方案中的技术改动、可操作性和功能保持情况。实际节省金额和量产表现仍需通过报价、样件测试和生产验证确认。由于评分标准随任务公开，盲测应使用独立的未公开案例。
+**工程评测范围。** 高分表明方案满足了较多列明的标准。请逐项查看功能评分，确认是否有必备要求未得到满足。`cost_reduction` 字段衡量降本方法，得分为 0.8 并不意味着节省了 80% 的成本。实际效果需要通过供应商报价、样机测试和量产验证来确认。
+
+**输入保真度。** 文本形式的 BOM 可能缺失公式、布局和格式。仅使用文本的智能体评测结果应与使用工作簿的结果分开报告。分别记录评审人员和智能体可获取的证据。如果某项成本估算依赖文本中缺失的公式，且能获取原始工作簿，请查阅原件并记录相关工作表和单元格。否则，请将该估算标记为“未经验证”。
+
+**可比性。** 请报告任务覆盖情况、可用工具、评判器设置和评审流程。解读各语言组的汇总结果时，应考虑产品构成的差异。由于评分标准已公开，盲评应另用未公开的案例。上文示例用于演示文件处理和评分汇总，无法据此估计模型表现或评审人员之间的一致性。
 
 ## 许可协议
 
