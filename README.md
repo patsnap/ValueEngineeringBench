@@ -17,7 +17,7 @@ For example, [DC-0061](deepcost-bench/asset/DC-0061_BOM.xlsx) asks for a 10% cos
 
 DeepCost provides a single test split. Chinese and English cases cover different products. Each case pairs a cost-reduction request with an Excel workbook and calls for five proposals.
 
-| Language | Cases | Proposals | Proposal Validity | Cost Reduction Strategy | Functional Integrity | Rubric entries |
+| Language | Cases | Proposals | Proposal Validity Criteria | Cost Reduction Strategy Criteria | Engineering Constraint Criteria | Rubric entries |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Chinese | 150 | 750 | 300 | 150 | 1,713 | 2,163 |
 | English | 54 | 270 | 108 | 54 | 559 | 721 |
@@ -29,7 +29,7 @@ Each case has 13–18 criteria. Counts include shared criteria once per case. Re
 
 - **Proposal Validity** requires an explicit, actionable technical change. Failing either check gives the proposal zero points.
 - **Cost Reduction Strategy** assesses how the proposed engineering change generates savings (50%).
-- **Functional Integrity** measures the effects on 10–15 functions specific to the product (50%, averaged across functions).
+- **Engineering Constraints** assesses how well the proposal meets 10–15 product-specific requirements (50%, averaged across criteria).
 
 Each case averages five proposal scores, with zero for missing or invalid proposals. The benchmark score is the mean across all 204 cases. See the [DeepCost judge prompt and scoring rules](deepcost-bench/README.md#evaluation).
 

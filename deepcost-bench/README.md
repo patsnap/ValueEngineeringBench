@@ -4,7 +4,7 @@ English · [简体中文](README.zh.md) · [Parquet](data/test.parquet) · [JSON
 
 DeepCost Bench, part of **[EngineeringAgentBench (EAB)](https://huggingface.co/collections/PatSnap/engineeringagentbench-6b28e28c4ef2c41aa1ebd227)**, asks a practical question. **Given a bill of materials (BOM) and a component cost target, can an AI agent propose five actionable changes and explain how each would affect product functions?**
 
-Each of the 204 tasks pairs an expert-supplied request and Excel workbook with criteria for reviewing individual proposals. The benchmark scores three dimensions: Proposal Validity, Cost Reduction Strategy and Functional Integrity. Actual savings and production performance require separate verification.
+Each of the 204 tasks pairs an expert-supplied request and Excel workbook with criteria for reviewing individual proposals. The benchmark scores three dimensions: Proposal Validity, Cost Reduction Strategy and Engineering Constraints. Actual savings and production performance require separate verification.
 
 ## Data Sources
 
@@ -22,7 +22,7 @@ The [submission template](examples/solutions.template.json) illustrates the requ
 
 ## Coverage
 
-|Language|Tasks|Proposal Validity|Cost Reduction Strategy|Functional Integrity|Total items|
+|Language|Tasks|Proposal Validity Criteria|Cost Reduction Strategy Criteria|Engineering Constraint Criteria|Total items|
 |---|---:|---:|---:|---:|---:|
 |Chinese|150|300|150|1,713|2,163|
 |English|54|108|54|559|721|
@@ -51,7 +51,7 @@ A complete run produces 1,020 proposals and requires 14,420 individual ratings i
 |`solution_count`|int|Always 5|
 |`rubrics`|list of objects|Ordered grading criteria|
 
-Each criterion contains `id`, `code`, `name`, `description` and `levels`. Submit ratings by `id` (e.g., `rubric-001`). The `code` (e.g., `R01`) is for display. Each level contains a numeric `score` and a `description`. The same Functional Integrity criterion ID can refer to different functions across tasks.
+Each criterion contains `id`, `code`, `name`, `description` and `levels`. Submit ratings by `id` (e.g., `rubric-001`). The `code` (e.g., `R01`) is for display. Each level contains a numeric `score` and a `description`. The same engineering constraint criterion ID can refer to different requirements across tasks.
 
 ## Quick start
 
@@ -134,9 +134,9 @@ Review each proposal and its implementation steps against the request and BOM. S
 |`R01`|Proposal Validity (explicit technical change)|0, 1|
 |`R02`|Proposal Validity (actionability)|0, 1|
 |`R03`|Cost Reduction Strategy|0, 0.5, 0.8, 1|
-|`R04` onward|Functional Integrity (10–15 product functions)|0, 0.5, 1|
+|`R04` onward|Engineering Constraints (10–15 product-specific requirements)|0, 0.5, 1|
 
-When `R01` and `R02` both equal 1, the **proposal score = 50 × Cost Reduction Strategy score + 50 × mean Functional Integrity score**. If either Proposal Validity criterion scores 0, the proposal earns zero.
+When `R01` and `R02` both equal 1, the **proposal score = 50 × Cost Reduction Strategy score + 50 × mean Engineering Constraints score**. If either Proposal Validity criterion scores 0, the proposal earns zero.
 
 Only the first five proposals count, in submission order. Missing or malformed proposals score zero. The denominator is always five. For example, four valid proposals worth 100 points each and one missing proposal yield a task score of 80.
 
@@ -144,7 +144,7 @@ Only the first five proposals count, in submission order. Missing or malformed p
 |---|---|
 |`task_score`|Task score on a 0–100 scale|
 |`overall`|Task score divided by 100, on a 0–1 scale|
-|`function`|Mean Functional Integrity score across five proposals, including the raw scores of well-formed proposals that fail the Proposal Validity checks|
+|`function`|Mean Engineering Constraints score across five proposals, including the raw scores of well-formed proposals that fail the Proposal Validity checks|
 |`cost_reduction`|Mean Cost Reduction Strategy score across five proposals, also including raw scores for well-formed proposals that fail the Proposal Validity checks. This metric does not measure realized savings.|
 
 ### Output Validation and Scoring Examples
@@ -164,7 +164,7 @@ For a complete run, use `python3 evaluation/score.py ratings.json --full` to req
 
 ## Interpretation
 
-**Engineering scope.** A high score indicates that the proposal satisfies many of the stated criteria. Review individual Functional Integrity ratings for violations of essential requirements. The field `cost_reduction` reports the Cost Reduction Strategy score. A value of 0.8 does not imply 80% savings. Supplier quotes, prototype tests and production validation are needed to establish actual outcomes.
+**Engineering scope.** A high score indicates that the proposal satisfies many of the stated criteria. Review ratings for individual engineering constraints for violations of essential requirements. The field `cost_reduction` reports the Cost Reduction Strategy score. A value of 0.8 does not imply 80% savings. Supplier quotes, prototype tests and production validation are needed to establish actual outcomes.
 
 **Input fidelity.** The text representation can omit formulas, layout and formatting. Report text-only agent runs separately from workbook runs. Record the evidence available to the reviewer as well as to the agent. If a cost claim depends on a formula missing from the text, consult the original workbook when available and document the relevant sheet and cells. Otherwise, flag the claim as unverified.
 
