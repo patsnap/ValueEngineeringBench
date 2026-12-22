@@ -1,0 +1,57 @@
+[
+  {
+    "title": "Proposal 1 — part and change",
+    "summary": "Proposal 1 — assumptions, risks and ranking",
+    "current_state": "Proposal 1 — existing design and interfaces",
+    "problem_identification": "Proposal 1 — cost drivers",
+    "solution": "Proposal 1 — change, unit economics and net savings",
+    "implementation_steps": [
+      "Prototype the change",
+      "Verify functions and cost assumptions"
+    ]
+  },
+  {
+    "title": "Proposal 2 — part and change",
+    "summary": "Proposal 2 — assumptions, risks and ranking",
+    "current_state": "Proposal 2 — existing design and interfaces",
+    "problem_identification": "Proposal 2 — cost drivers",
+    "solution": "Proposal 2 — change, unit economics and net savings",
+    "implementation_steps": [
+      "Prototype the change",
+      "Verify functions and cost assumptions"
+    ]
+  },
+  {
+    "title": "Proposal 3 — part and change",
+    "summary": "Proposal 3 — assumptions, risks and ranking",
+    "current_state": "Proposal 3 — existing design and interfaces",
+    "problem_identification": "Proposal 3 — cost drivers",
+    "solution": "Proposal 3 — change, unit economics and net savings",
+    "implementation_steps": [
+      "Prototype the change",
+      "Verify functions and cost assumptions"
+    ]
+  },
+  {
+    "title": "Proposal 4 — part and change",
+    "summary": "Proposal 4 — assumptions, risks and ranking",
+    "current_state": "Proposal 4 — existing design and interfaces",
+    "problem_identification": "Proposal 4 — cost drivers",
+    "solution": "Proposal 4 — change, unit economics and net savings",
+    "implementation_steps": [
+      "Prototype the change",
+      "Verify functions and cost assumptions"
+    ]
+  },
+  {
+    "title": "Proposal 5 — part and change",
+    "summary": "Proposal 5 — assumptions, risks and ranking",
+    "current_state": "Proposal 5 — existing design and interfaces",
+    "problem_identification": "Proposal 5 — cost drivers",
+    "solution": "Proposal 5 — change, unit economics and net savings",
+    "implementation_steps": [
+      "Prototype the change",
+      "Verify functions and cost assumptions"
+    ]
+  }
+]
