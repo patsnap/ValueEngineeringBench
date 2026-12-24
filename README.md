@@ -5,7 +5,7 @@
   <a href="https://huggingface.co/collections/PatSnap/valueengineeringbench-6b28e28c4ef2c41aa1ebd227">🤗 Hugging Face collection</a>
 </p>
 
-ValueEngineeringBench evaluates how AI agents solve real-world engineering tasks. The first scenario, **CostReduction**, asks agents to reduce the cost of a household appliance component while preserving product functions.
+ValueEngineeringBench evaluates how AI agents solve real-world engineering tasks. The first scenario, **CostReduction V1.0**, asks agents to reduce the cost of a household appliance component while preserving product functions.
 
 | Scenario | Test cases | Languages | Inputs | Required output | Hugging Face |
 | --- | ---: | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ ValueEngineeringBench evaluates how AI agents solve real-world engineering tasks
 
 ## Data distribution
 
-CostReduction provides a single test split. Chinese and English cases cover different products. Each case pairs a cost-reduction request with an Excel workbook and calls for five proposals.
+CostReduction provides a single test split. Chinese and English cases cover different products. Each case pairs a cost-reduction request with an Excel workbook(BOM) and calls for five proposals.
 
 | Language | Cases | Proposals | Proposal Validity Criteria | Cost Reduction Strategy Criteria | Engineering Constraint Criteria | Rubric entries |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -25,7 +25,7 @@ CostReduction provides a single test split. Chinese and English cases cover diff
 
 ## Evaluation metrics and rubrics
 
-Each case has 13–18 criteria. Counts include shared criteria once per case. Reviewers grade each proposal independently, yielding 14,420 judgments for a complete set of valid submissions.
+Each case has 13–18 rubrics. Counts include shared rubrics once per case. Reviewers grade each proposal independently, yielding 14,420 judgments for a complete set of valid submissions.
 
 - **Proposal Validity** requires an explicit, actionable technical change. Failing either check gives the proposal zero points.
 - **Cost Reduction Strategy** assesses how the proposed engineering change generates savings (50%).
