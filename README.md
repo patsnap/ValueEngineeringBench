@@ -13,8 +13,6 @@ EngineeringAgentBench evaluates how AI agents solve real-world engineering tasks
 
 **[DeepCost Bench v1.0 Evaluation Results](deepcost-bench/README.md#evaluation-results)**
 
-For example, [DC-0061](deepcost-bench/asset/DC-0061_BOM.xlsx) asks for a 10% cost reduction on an outdoor air intake duct. A proposal should explain how the change affects airflow, sealing and weather resistance, and how to verify its savings.
-
 ## Data distribution
 
 DeepCost provides a single test split. Chinese and English cases cover different products. Each case pairs a cost-reduction request with an Excel workbook and calls for five proposals.
