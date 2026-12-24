@@ -1,8 +1,8 @@
-# DeepCost Bench
+# CostReduction
 
 [English](README.md) · [数据集](#数据集-v10) · [评测方法](#评测方法) · [评测结果](#评测结果) · [快速上手](#快速上手) · [Parquet](data/test.parquet) · [JSONL](data/test.jsonl)
 
-DeepCost Bench 用于评估 AI 智能体提出的工程降本方案，考察方案能否在满足产品功能和性能要求的前提下降低成本。它是 PatSnap（智慧芽）推出的 [EngineeringAgentBench（EAB）](https://huggingface.co/collections/PatSnap/engineeringagentbench-6b28e28c4ef2c41aa1ebd227) 系列中的首个评测基准。
+CostReduction 用于评估 AI 智能体提出的工程降本方案，考察方案能否在满足产品功能和性能要求的前提下降低成本。它是 PatSnap（智慧芽）推出的 [ValueEngineeringBench（VEB）](https://huggingface.co/collections/PatSnap/valueengineeringbench-6b28e28c4ef2c41aa1ebd227) 系列中的首个评测基准。
 
 **1.0 版涵盖 204 项家用电器降本任务。** 每项任务都向智能体提供一份设计任务书和一份 Excel 格式的物料清单（BOM）。任务书列明基准成本、降本目标和允许变更的范围，BOM 列出零部件的规格、数量和价格。
 
@@ -121,7 +121,7 @@ python3 -m pip install datasets huggingface_hub
 from datasets import load_dataset
 from huggingface_hub import hf_hub_download
 
-repo_id = "PatSnap/deepcost-bench"
+repo_id = "PatSnap/CostReduction"
 case_id = "DC-0061"
 ds = load_dataset(repo_id, split="test")
 task = next(row for row in ds if row["case_id"] == case_id)
@@ -252,7 +252,7 @@ python3 evaluation/score.py examples/ratings.json
 
 ### 数据与文档
 
-DeepCost Bench 的数据文件、任务指令、评分细则、BOM 文件、示例及中英文两份 README 均采用[知识共享署名-非商业性使用 4.0 国际许可协议（CC BY-NC 4.0）](LICENSE)。你可以出于非商业目的分享和改编这些材料。分享时，请适当署名，附上[许可协议链接](https://creativecommons.org/licenses/by-nc/4.0/)，并注明是否做过修改。商业使用需另行获得许可。
+CostReduction 的数据文件、任务指令、评分细则、BOM 文件、示例及中英文两份 README 均采用[知识共享署名-非商业性使用 4.0 国际许可协议（CC BY-NC 4.0）](LICENSE)。你可以出于非商业目的分享和改编这些材料。分享时，请适当署名，附上[许可协议链接](https://creativecommons.org/licenses/by-nc/4.0/)，并注明是否做过修改。商业使用需另行获得许可。
 
 ### 评测脚本
 

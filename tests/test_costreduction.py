@@ -7,14 +7,14 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "deepcost-bench"
+DATA = ROOT / "CostReduction"
 
 
 def run(script, *args):
     return subprocess.check_output([sys.executable, script, *args], cwd=DATA, text=True, stderr=subprocess.PIPE)
 
 
-class DeepCostTests(unittest.TestCase):
+class CostReductionTests(unittest.TestCase):
     def test_release(self):
         for line in (DATA / "SHA256SUMS").read_text().splitlines():
             digest, name = line.split()

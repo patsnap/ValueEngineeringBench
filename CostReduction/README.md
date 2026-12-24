@@ -1,8 +1,8 @@
-# DeepCost Bench
+# CostReduction
 
 [简体中文](README.zh.md) · [Dataset](#dataset-v10) · [Evaluation](#evaluation) · [Results](#evaluation-results) · [Quick start](#quick-start) · [Parquet](data/test.parquet) · [JSONL](data/test.jsonl)
 
-DeepCost Bench evaluates AI agents’ proposals to reduce engineering costs while preserving required product functions and performance. It is the first benchmark in PatSnap’s [EngineeringAgentBench (EAB)](https://huggingface.co/collections/PatSnap/engineeringagentbench-6b28e28c4ef2c41aa1ebd227).
+CostReduction evaluates AI agents’ proposals to reduce engineering costs while preserving required product functions and performance. It is the first benchmark in PatSnap’s [ValueEngineeringBench (VEB)](https://huggingface.co/collections/PatSnap/valueengineeringbench-6b28e28c4ef2c41aa1ebd227).
 
 **Version 1.0 covers 204 cost reduction tasks for household appliances.** Each task gives the agent a design brief and an Excel bill of materials (BOM). The brief specifies the baseline cost, savings target and permitted changes. The BOM lists part specifications, quantities and prices.
 
@@ -121,7 +121,7 @@ Loading the dataset gives you `bom_text` and the relative BOM file path `bom_fil
 from datasets import load_dataset
 from huggingface_hub import hf_hub_download
 
-repo_id = "PatSnap/deepcost-bench"
+repo_id = "PatSnap/CostReduction"
 case_id = "DC-0061"
 ds = load_dataset(repo_id, split="test")
 task = next(row for row in ds if row["case_id"] == case_id)
@@ -251,7 +251,7 @@ python3 evaluation/score.py examples/ratings.json
 
 ### Data and documentation
 
-The DeepCost Bench data files, task instructions, rubrics, BOM files, examples and both READMEs are licensed under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](LICENSE). You may share and adapt these materials for noncommercial purposes. When sharing, give appropriate credit, include a [link to the license](https://creativecommons.org/licenses/by-nc/4.0/) and indicate any changes. Commercial use requires separate permission.
+The CostReduction data files, task instructions, rubrics, BOM files, examples and both READMEs are licensed under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](LICENSE). You may share and adapt these materials for noncommercial purposes. When sharing, give appropriate credit, include a [link to the license](https://creativecommons.org/licenses/by-nc/4.0/) and indicate any changes. Commercial use requires separate permission.
 
 ### Evaluation scripts
 

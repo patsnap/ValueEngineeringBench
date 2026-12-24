@@ -1,4 +1,4 @@
-"""Aggregate already graded DeepCost proposals. No model or network required."""
+"""Aggregate already graded CostReduction proposals. No model or network required."""
 import json
 import sys
 from pathlib import Path
@@ -43,7 +43,7 @@ def unique(pairs):
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description="Aggregate one or more sets of DeepCost rubric ratings")
+    parser = argparse.ArgumentParser(description="Aggregate one or more sets of CostReduction rubric ratings")
     parser.add_argument("ratings", type=Path, help="JSON object mapping case IDs to ordered lists of ratings")
     parser.add_argument("--full", action="store_true", help="Require every case")
     args = parser.parse_args()
