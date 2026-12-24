@@ -5,7 +5,7 @@
   <a href="https://huggingface.co/collections/PatSnap/valueengineeringbench-6b28e28c4ef2c41aa1ebd227">🤗 Hugging Face 数据集合集</a>
 </p>
 
-ValueEngineeringBench 评测 AI 智能体解决真实工程问题的能力。首个场景 **CostReduction** 要求智能体在保持家电产品功能的前提下，降低指定零部件的成本。
+ValueEngineeringBench 评测 AI 智能体解决真实工程问题的能力。首个场景 **CostReduction v1.0** 要求智能体在保持家电产品功能的前提下，降低指定零部件的成本。
 
 | 场景 | 测试任务 | 语言 | 输入 | 输出 | Hugging Face |
 | --- | ---: | --- | --- | --- | --- |
