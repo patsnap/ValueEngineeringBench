@@ -49,7 +49,7 @@ A full run has 1,020 proposal slots. If every slot contains a well-formed propos
 |`bom_file`|string|BOM file path relative to the repository root|
 |`bom_text`|string|Text representation for review and retrieval|
 |`solution_count`|int|Always 5|
-|`rubrics`|list of objects|Ordered list of task-specific rubrics|
+|`rubrics`|`list<object>`|Ordered list of task-specific rubrics|
 
 Each rubric contains `id`, `code`, `name`, `description` and `levels`. Submit ratings by `id` (e.g., `rubric-001`). The `code` (e.g., `R01`) is for display. Each level contains a numeric `score` and a `description`. The same engineering constraint rubric ID can refer to different requirements across tasks.
 
@@ -82,28 +82,28 @@ Average the task scores with equal weight. A full run on v1.0 includes all 204 t
 
 The evaluation compared 18 model and agent framework combinations on the same 204 tasks.
 
-Ranks use unrounded mean task scores. Validity is the share of each combination’s 1,020 proposals that passed both checks. The strategy and engineering constraint columns show averages across all proposals on a 100-point scale, including proposals that failed the checks. Average turns count agent turns in the final execution of each task. Execution time and token usage are per-task averages for the final run, excluding retries and grading. Time excludes queueing and environment setup. Token counts include input and output, with cached input counted once.
+Ranks use unrounded mean task scores. Validity is the share of each combination’s 1,020 proposals that passed both checks. Average turns count agent turns in the final execution of each task. Execution time and cost are per-task averages for the final run, excluding retries and grading. Time excludes queueing and environment setup. Cost includes input and output charges.
 
-| Rank | Model | Agent framework | Mean score | Valid proposals | Cost reduction strategy | Engineering constraints | Avg. turns | Avg. time (s) | Avg. tokens |
-|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | GLM-5.4 | Hermes | 69.27 | 91.76% (936/1,020) | 76.74 | 73.42 | 7.75 | 484.62 | 253,605 |
-| 2 | GLM-5.4 | Claude Code | 69.11 | 94.02% (959/1,020) | 76.22 | 70.77 | 13.62 | 296.08 | 594,321 |
-| 3 | GLM-5.4 | Codex | 64.87 | 88.92% (907/1,020) | 75.58 | 70.20 | 9.09 | 280.66 | 418,114 |
-| 4 | Claude Sonnet 5.5 | Claude Code | 64.31 | 87.55% (893/1,020) | 76.06 | 71.15 | 7.09 | 296.33 | 475,191 |
-| 5 | Claude Sonnet 5.5 | Hermes | 64.19 | 87.35% (891/1,020) | 75.30 | 71.91 | 7.37 | 412.48 | 401,885 |
-| 6 | DeepSeek V4 Pro | Claude Code | 62.95 | 85.78% (875/1,020) | 75.74 | 71.21 | 11.78 | 383.17 | 480,210 |
-| 7 | DeepSeek V4 Pro | Hermes | 62.05 | 83.73% (854/1,020) | 76.04 | 72.24 | 5.93 | 503.11 | 233,861 |
-| 8 | Qwen4 Max | Hermes | 61.98 | 83.04% (847/1,020) | 77.85 | 72.06 | 10.05 | 524.61 | 308,291 |
-| 9 | Qwen4 Max | Claude Code | 61.84 | 82.75% (844/1,020) | 77.05 | 72.61 | 9.42 | 351.10 | 388,131 |
-| 10 | Claude Sonnet 5.5 | Codex | 58.75 | 80.10% (817/1,020) | 74.24 | 71.99 | 7.10 | 233.96 | 300,576 |
-| 11 | DeepSeek V4 Pro | Codex | 58.08 | 80.10% (817/1,020) | 73.94 | 70.91 | 12.43 | 330.28 | 343,890 |
-| 12 | Qwen4 Max | Codex | 50.79 | 68.53% (699/1,020) | 75.31 | 72.00 | 12.75 | 330.67 | 434,862 |
-| 13 | Kimi K3.1 Pro | Hermes | 47.44 | 64.41% (657/1,020) | 73.54 | 74.86 | 11.90 | 641.14 | 488,934 |
-| 14 | Kimi K3.1 Pro | Claude Code | 41.57 | 56.57% (577/1,020) | 73.34 | 75.75 | 16.56 | 625.18 | 805,064 |
-| 15 | Kimi K3.1 Pro | Codex | 40.26 | 55.29% (564/1,020) | 71.93 | 74.64 | 13.58 | 486.06 | 395,469 |
-| 16 | GPT-6.2 Sol | Hermes | 30.90 | 40.69% (415/1,020) | 72.24 | 81.00 | 9.80 | 340.02 | 414,566 |
-| 17 | GPT-6.2 Sol | Claude Code | 28.97 | 37.84% (386/1,020) | 72.21 | 81.69 | 21.98 | 206.93 | 708,275 |
-| 18 | GPT-6.2 Sol | Codex | 27.00 | 35.10% (358/1,020) | 71.83 | 80.76 | 15.40 | 213.67 | 508,257 |
+| Rank | Model | Agent framework | Mean score | Valid proposals | Avg. turns | Avg. time (s) | Avg. cost (USD) |
+|---:|---|---|---:|---:|---:|---:|---:|
+| 1 | GLM-5.4 | Hermes | 69.27 | 91.76% (936/1,020) | 7.75 | 484.62 | 0.2280 |
+| 2 | GLM-5.4 | Claude Code | 69.11 | 94.02% (959/1,020) | 13.62 | 296.08 | 0.4054 |
+| 3 | GLM-5.4 | Codex | 64.87 | 88.92% (907/1,020) | 9.09 | 280.66 | 0.2964 |
+| 4 | Claude Sonnet 5.5 | Claude Code | 64.31 | 87.55% (893/1,020) | 7.09 | 296.33 | 0.6077 |
+| 5 | Claude Sonnet 5.5 | Hermes | 64.19 | 87.35% (891/1,020) | 7.37 | 412.48 | 0.7195 |
+| 6 | DeepSeek V4 Pro | Claude Code | 62.95 | 85.78% (875/1,020) | 11.78 | 383.17 | 0.2525 |
+| 7 | DeepSeek V4 Pro | Hermes | 62.05 | 83.73% (854/1,020) | 5.93 | 503.11 | 0.1085 |
+| 8 | Qwen4 Max | Hermes | 61.98 | 83.04% (847/1,020) | 10.05 | 524.61 | 0.2086 |
+| 9 | Qwen4 Max | Claude Code | 61.84 | 82.75% (844/1,020) | 9.42 | 351.10 | 0.2455 |
+| 10 | Claude Sonnet 5.5 | Codex | 58.75 | 80.10% (817/1,020) | 7.10 | 233.96 | 0.4209 |
+| 11 | DeepSeek V4 Pro | Codex | 58.08 | 80.10% (817/1,020) | 12.43 | 330.28 | 0.0947 |
+| 12 | Qwen4 Max | Codex | 50.79 | 68.53% (699/1,020) | 12.75 | 330.67 | 0.2085 |
+| 13 | Kimi K3.1 Pro | Hermes | 47.44 | 64.41% (657/1,020) | 11.90 | 641.14 | 0.5240 |
+| 14 | Kimi K3.1 Pro | Claude Code | 41.57 | 56.57% (577/1,020) | 16.56 | 625.18 | 0.7571 |
+| 15 | Kimi K3.1 Pro | Codex | 40.26 | 55.29% (564/1,020) | 13.58 | 486.06 | 0.4523 |
+| 16 | GPT-6.2 Sol | Hermes | 30.90 | 40.69% (415/1,020) | 9.80 | 340.02 | 0.3749 |
+| 17 | GPT-6.2 Sol | Claude Code | 28.97 | 37.84% (386/1,020) | 21.98 | 206.93 | 0.3254 |
+| 18 | GPT-6.2 Sol | Codex | 27.00 | 35.10% (358/1,020) | 15.40 | 213.67 | 0.3486 |
 
 ## Quick start
 
