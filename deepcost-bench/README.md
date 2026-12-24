@@ -166,6 +166,19 @@ task = next(row for row in ds if row["case_id"] == "DC-0061")
 print(task["case_id"], task["bom_file"])
 ```
 
+## Prompts
+
+| Purpose | English | 中文 |
+|---|---|---|
+| Generate proposals | [English template](prompts/generation.en.md) | [Chinese template](prompts/generation.zh.md) |
+| Score one proposal | [English translation](prompts/judge.en.md) | [Chinese template](prompts/judge.zh.md) |
+
+**Generation**　Replace `{{query}}` with the case’s `query` and provide the Excel workbook. Alternatively, use `task_instruction` directly without appending the request again.
+
+**Scoring**　The original evaluation used Chinese judge messages for both languages. The template identifies the Cost Reduction Strategy criterion by its `name`. Return its `id` in the ratings. Fill `{{项目输入}}`, `{{BOM}}` and `{{当版 Rubric}}` with `query`, `bom_text` and the full case-specific `rubrics` JSON, respectively. The English translation uses `{{query}}`, `{{bom_text}}` and `{{rubrics}}`.
+
+Evaluate one proposal at a time. Render its six fields in order as Markdown, split the text into sentences and number the passages consecutively from `[1]`. Keep a mapping to the original text. Insert the result into `{{方案}}` or `{{proposal}}` in the translation. Verify the evidence, convert the returned `items` into an object mapping each `id` to its `score`, and preserve proposal order in [ratings.json](examples/ratings.json).
+
 ## Running the agent
 
 ### Prepare the inputs

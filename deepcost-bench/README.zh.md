@@ -166,6 +166,19 @@ task = next(row for row in ds if row["case_id"] == "DC-0061")
 print(task["case_id"], task["bom_file"])
 ```
 
+## 提示词
+
+| 用途 | 中文 | English |
+|---|---|---|
+| 生成方案 | [中文模板](prompts/generation.zh.md) | [英文模板](prompts/generation.en.md) |
+| 逐方案打分 | [中文模板](prompts/judge.zh.md) | [英文译文](prompts/judge.en.md) |
+
+**生成方案**　将模板中的 `{{query}}` 替换为该题的 `query`，并提供 Excel 工作簿。也可直接使用 `task_instruction`，无需重复添加需求。
+
+**打分**　中英文任务原本均使用中文评审消息。模板按评分项的 `name` 指定降本策略，返回结果仍使用该项的 `id`。将 `{{项目输入}}`、`{{BOM}}`、`{{当版 Rubric}}` 分别替换为 `query`、`bom_text` 和该题完整的 `rubrics` JSON。英文译文对应的占位符为 `{{query}}`、`{{bom_text}}`、`{{rubrics}}`。
+
+每次只评一份方案。按六个字段的顺序将方案转为 Markdown，按句切分正文并从 `[1]` 起连续编号，保留编号与原文的对应关系。将结果填入 `{{方案}}`（英文版为 `{{proposal}}`）。核查证据后，将返回的 `items` 转为以 `id` 为键、`score` 为值的对象，再按方案顺序整理为 [ratings.json](examples/ratings.json)。
+
 ## 运行智能体
 
 ### 准备输入
