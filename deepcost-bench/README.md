@@ -1,42 +1,42 @@
-# DeepCost Bench: Evaluating AI Agents for Household Appliance Cost Reduction under Functional Constraints
+# DeepCost Bench
 
-English · [简体中文](README.zh.md) · [Parquet](data/test.parquet) · [JSONL](data/test.jsonl) · [Scorer](evaluation/score.py)
+[简体中文](README.zh.md) · [Dataset](#dataset-v10) · [Evaluation](#evaluation) · [Results](#evaluation-results) · [Quick start](#quick-start) · [Parquet](data/test.parquet) · [JSONL](data/test.jsonl)
 
-DeepCost Bench, part of **[EngineeringAgentBench (EAB)](https://huggingface.co/collections/PatSnap/engineeringagentbench-6b28e28c4ef2c41aa1ebd227)**, asks a practical question. **Given a bill of materials (BOM) and a component cost target, can an AI agent propose five actionable changes and explain how each would affect product functions?**
+DeepCost Bench evaluates AI agents’ proposals to reduce engineering costs while preserving required product functions and performance. It is the first benchmark in PatSnap’s [EngineeringAgentBench (EAB)](https://huggingface.co/collections/PatSnap/engineeringagentbench-6b28e28c4ef2c41aa1ebd227).
 
-Each of the 204 tasks pairs an expert-supplied request and Excel workbook with criteria for reviewing individual proposals. The benchmark scores three dimensions: Proposal Validity, Cost Reduction Strategy and Engineering Constraints. Actual savings and production performance require separate verification.
+**Version 1.0 covers 204 cost reduction tasks for household appliances.** Each task gives the agent a design brief and an Excel bill of materials (BOM). The brief specifies the baseline cost, savings target and permitted changes. The BOM lists part specifications, quantities and prices.
 
-## Data Sources
+To build the golden test set, engineering experts rated candidate proposals on **Proposal Validity**, **Cost Reduction Strategy** and **Engineering Constraints**. These ratings served as the reference for validating the automated evaluation.
 
-PatSnap’s in-house experts provided the cost-reduction requests (queries) and bills of materials (BOMs) for all 204 tasks.
+A large language model (LLM) applied each task’s rubrics to the same proposals. PatSnap then compared the LLM’s ratings with the experts’ ratings. The comparison covered **an average of 40 proposals per task**. Agreement between the LLM and the experts **exceeded 90%**.
 
-## Task instructions
+**The score measures proposal quality.** Establishing actual savings and performance requires supplier quotes, prototype tests and production validation.
 
-In `DC-0061`, the goal is to reduce the cost of the outdoor air intake duct in a home ventilation unit by at least 10%. Annual production is 30,000 units, and the reference price is CNY 13.96 per duct. Only the duct’s material, structure or manufacturing process may change. Each proposal must explain how it preserves airflow, sealing, weather resistance and installation compatibility, and assess the effects on pressure drop and condensation risk.
+## Dataset (v1.0)
 
-1. Use `task_instruction` as the prompt. It already includes `query`. Mount the workbook referenced by `bom_file` at `/app/data/bom.xlsx`. Give the agent only the instruction and input materials. Keep `rubrics` and rating examples separate.
-2. Rank five proposals in order of recommendation. Explain the change, costs before and after it, tooling and related expenses, net savings, target attainment and validation steps. Flag unsupported assumptions as pending verification. Follow the individual task's language and constraints.
-3. Write a UTF-8 JSON array to `/results/solutions.json`. Each proposal must contain exactly six fields. Use nonempty strings for `title`, `summary`, `current_state`, `problem_identification` and `solution`. Use a nonempty ordered array of nonempty strings for `implementation_steps`.
+PatSnap’s in-house experts supplied the cost reduction requests and corresponding BOMs. More than 40 experts contributed to the annotations. They assessed whether each proposal specified an actionable technical change, how much potential the strategy offered in that application and whether the change could compromise required functions or performance.
 
-The [submission template](examples/solutions.template.json) illustrates the required shape only. Adapt paths for non-container runs. Report text-only runs separately because `bom_text` does not fully preserve spreadsheet layout, formulas or formatting.
+The 204 tasks contain **2,884 rubrics** in total. Each rubric defines one scoring criterion and its allowed rating levels.
 
-## Coverage
-
-|Language|Tasks|Proposal Validity Criteria|Cost Reduction Strategy Criteria|Engineering Constraint Criteria|Total items|
+|Language|Tasks|Proposal Validity|Cost Reduction Strategy|Engineering Constraints|Total rubrics|
 |---|---:|---:|---:|---:|---:|
 |Chinese|150|300|150|1,713|2,163|
 |English|54|108|54|559|721|
 |Total|204|408|204|2,272|2,884|
 
-|Items per task|13|14|15|16|17|18|
+**Distribution of tasks by number of rubrics per task**
+
+Each task has 13 to 18 rubrics. For example, 91 tasks have 13 rubrics each.
+
+|Rubrics per task|13|14|15|16|17|18|
 |---|---:|---:|---:|---:|---:|---:|
 |Tasks|91|38|56|4|5|10|
 
-A complete run produces 1,020 proposals and requires 14,420 individual ratings if all proposals are valid.
+A full run has 1,020 proposal slots. If every slot contains a well-formed proposal, reviewers assign 14,420 rubric ratings, including ratings for proposals that fail a validity check.
 
-## Files and schema
+### Files and schema
 
-`data/test.parquet` and `data/test.jsonl` contain the same records, one task per row. Choose one format. The `asset/` directory holds 204 Excel workbooks. Task identifiers are stable and nonconsecutive.
+`data/test.parquet` and `data/test.jsonl` contain the same records, one task per row. Choose one format. The `asset/` directory holds 204 BOMs in Excel format. Task identifiers are stable and nonconsecutive.
 
 |Field|Type|Meaning|
 |---|---|---|
@@ -46,53 +46,76 @@ A complete run produces 1,020 proposals and requires 14,420 individual ratings i
 |`component`|string|Name of the target component for cost reduction|
 |`query`|string|Original cost-reduction request|
 |`task_instruction`|string|Full prompt including the request, output contract and runtime paths|
-|`bom_file`|string|Workbook path relative to the repository root|
+|`bom_file`|string|BOM file path relative to the repository root|
 |`bom_text`|string|Text representation for review and retrieval|
 |`solution_count`|int|Always 5|
-|`rubrics`|list of objects|Ordered grading criteria|
+|`rubrics`|list of objects|Ordered list of task-specific rubrics|
 
-Each criterion contains `id`, `code`, `name`, `description` and `levels`. Submit ratings by `id` (e.g., `rubric-001`). The `code` (e.g., `R01`) is for display. Each level contains a numeric `score` and a `description`. The same engineering constraint criterion ID can refer to different requirements across tasks.
+Each rubric contains `id`, `code`, `name`, `description` and `levels`. Submit ratings by `id` (e.g., `rubric-001`). The `code` (e.g., `R01`) is for display. Each level contains a numeric `score` and a `description`. The same engineering constraint rubric ID can refer to different requirements across tasks.
+
+## Evaluation
+
+A human reviewer or an independent LLM evaluates each proposal against the task’s design brief, BOM and rubrics. The reviewer checks whether the change is explicit and actionable, then assesses its cost reduction potential and the risks to required functions.
+
+### Rubrics and rating levels
+
+|Code|Dimension|Allowed scores|
+|---|---|---|
+|`R01`|Proposal Validity (explicit technical change)|0, 1|
+|`R02`|Proposal Validity (actionability)|0, 1|
+|`R03`|Cost Reduction Strategy|0, 0.5, 0.8, 1|
+|`R04` onward|Engineering Constraints (10–15 product-specific requirements)|0, 0.5, 1|
+
+### Scoring
+
+**Proposal score.** Missing or malformed proposals score zero. A proposal also scores zero if either `R01` or `R02` is zero. Otherwise, average the 10–15 engineering constraint ratings for that proposal and apply the following formula.
+
+```text
+proposal score = 50 × strategy rating + 50 × mean constraint rating
+```
+
+A valid proposal with a strategy rating of 0.8 and a mean constraint rating of 0.9 earns 85 points. A strategy rating of 0.8 reflects an expert-defined assessment of cost reduction potential. It does not imply an 80% reduction in cost.
+
+Average the task scores with equal weight. A full run on v1.0 includes all 204 tasks. Proposal scores, task scores and mean task scores range from 0 to 100.
+
+## Evaluation results
+
+The evaluation compared 18 model and agent framework combinations on the same 204 tasks.
+
+Ranks use unrounded mean task scores. Validity is the share of each combination’s 1,020 proposals that passed both checks. The strategy and engineering constraint columns show averages across all proposals on a 100-point scale, including proposals that failed the checks. Average turns count agent turns in the final execution of each task. Execution time and token usage are per-task averages for the final run, excluding retries and grading. Time excludes queueing and environment setup. Token counts include input and output, with cached input counted once.
+
+| Rank | Model | Agent framework | Mean score | Valid proposals | Cost reduction strategy | Engineering constraints | Avg. turns | Avg. time (s) | Avg. tokens |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | GLM-5.4 | Hermes | 69.27 | 91.76% (936/1,020) | 76.74 | 73.42 | 7.75 | 484.62 | 253,605 |
+| 2 | GLM-5.4 | Claude Code | 69.11 | 94.02% (959/1,020) | 76.22 | 70.77 | 13.62 | 296.08 | 594,321 |
+| 3 | GLM-5.4 | Codex | 64.87 | 88.92% (907/1,020) | 75.58 | 70.20 | 9.09 | 280.66 | 418,114 |
+| 4 | Claude Sonnet 5.5 | Claude Code | 64.31 | 87.55% (893/1,020) | 76.06 | 71.15 | 7.09 | 296.33 | 475,191 |
+| 5 | Claude Sonnet 5.5 | Hermes | 64.19 | 87.35% (891/1,020) | 75.30 | 71.91 | 7.37 | 412.48 | 401,885 |
+| 6 | DeepSeek V4 Pro | Claude Code | 62.95 | 85.78% (875/1,020) | 75.74 | 71.21 | 11.78 | 383.17 | 480,210 |
+| 7 | DeepSeek V4 Pro | Hermes | 62.05 | 83.73% (854/1,020) | 76.04 | 72.24 | 5.93 | 503.11 | 233,861 |
+| 8 | Qwen4 Max | Hermes | 61.98 | 83.04% (847/1,020) | 77.85 | 72.06 | 10.05 | 524.61 | 308,291 |
+| 9 | Qwen4 Max | Claude Code | 61.84 | 82.75% (844/1,020) | 77.05 | 72.61 | 9.42 | 351.10 | 388,131 |
+| 10 | Claude Sonnet 5.5 | Codex | 58.75 | 80.10% (817/1,020) | 74.24 | 71.99 | 7.10 | 233.96 | 300,576 |
+| 11 | DeepSeek V4 Pro | Codex | 58.08 | 80.10% (817/1,020) | 73.94 | 70.91 | 12.43 | 330.28 | 343,890 |
+| 12 | Qwen4 Max | Codex | 50.79 | 68.53% (699/1,020) | 75.31 | 72.00 | 12.75 | 330.67 | 434,862 |
+| 13 | Kimi K3.1 Pro | Hermes | 47.44 | 64.41% (657/1,020) | 73.54 | 74.86 | 11.90 | 641.14 | 488,934 |
+| 14 | Kimi K3.1 Pro | Claude Code | 41.57 | 56.57% (577/1,020) | 73.34 | 75.75 | 16.56 | 625.18 | 805,064 |
+| 15 | Kimi K3.1 Pro | Codex | 40.26 | 55.29% (564/1,020) | 71.93 | 74.64 | 13.58 | 486.06 | 395,469 |
+| 16 | GPT-6.2 Sol | Hermes | 30.90 | 40.69% (415/1,020) | 72.24 | 81.00 | 9.80 | 340.02 | 414,566 |
+| 17 | GPT-6.2 Sol | Claude Code | 28.97 | 37.84% (386/1,020) | 72.21 | 81.69 | 21.98 | 206.93 | 708,275 |
+| 18 | GPT-6.2 Sol | Codex | 27.00 | 35.10% (358/1,020) | 71.83 | 80.76 | 15.40 | 213.67 | 508,257 |
 
 ## Quick start
 
-Each Python example runs independently. Install `datasets` and `huggingface_hub` for the first three examples.
+Choose one of the three options below. Each example loads `DC-0061` into `task` and identifies its BOM file. The evaluation commands also require the repository’s scripts and examples. Use the same repository revision for the task data, BOMs and scorer.
+
+### Load a task and its BOM from Hugging Face
 
 ```bash
-python -m pip install datasets huggingface_hub
+python3 -m pip install datasets huggingface_hub
 ```
 
-### 1. Load from Hugging Face (recommended)
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("PatSnap/deepcost-bench", split="test")
-assert len(ds) == 204
-task = next(row for row in ds if row["case_id"] == "DC-0061")
-print(task["case_id"], task["bom_file"])
-```
-
-### 2. Load a local Parquet file
-
-Run from the root of the downloaded or extracted repository. This example works offline.
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset(
-    "parquet",
-    data_files={"test": "data/test.parquet"},
-    split="test"
-)
-
-assert len(ds) == 204
-task = next(row for row in ds if row["case_id"] == "DC-0061")
-print(task["case_id"], task["bom_file"])
-```
-
-### 3. Download the BOM workbook for a task
-
-Loading the dataset gives you `bom_text` and the relative workbook path `bom_file`. Download the original Excel file separately. Change `case_id` to select a different task.
+Loading the dataset gives you `bom_text` and the relative BOM file path `bom_file`. Download the original BOM in Excel format separately. Change `case_id` to select a different task.
 
 ```python
 from datasets import load_dataset
@@ -110,7 +133,7 @@ bom_path = hf_hub_download(
 print(bom_path)
 ```
 
-### 4. Read one task from local JSONL
+### Read one task from local JSONL
 
 Run from the repository root using only the Python 3 standard library.
 
@@ -125,53 +148,98 @@ assert Path(task["bom_file"]).is_file()
 print(task["component"], task["bom_file"])
 ```
 
-## Evaluation
+### Load a local Parquet file
 
-Review each proposal and its implementation steps against the request and BOM. Select one allowed score per criterion. Keep the rationale, supporting quotations and validation conditions for review. Complete missing ratings before aggregation.
+Install `datasets` with `python3 -m pip install datasets`. Run the example from the repository root.
 
-|Code|Dimension|Allowed scores|
-|---|---|---|
-|`R01`|Proposal Validity (explicit technical change)|0, 1|
-|`R02`|Proposal Validity (actionability)|0, 1|
-|`R03`|Cost Reduction Strategy|0, 0.5, 0.8, 1|
-|`R04` onward|Engineering Constraints (10–15 product-specific requirements)|0, 0.5, 1|
+```python
+from datasets import load_dataset
 
-When `R01` and `R02` both equal 1, the **proposal score = 50 × Cost Reduction Strategy score + 50 × mean Engineering Constraints score**. If either Proposal Validity criterion scores 0, the proposal earns zero.
+ds = load_dataset(
+    "parquet",
+    data_files={"test": "data/test.parquet"},
+    split="test"
+)
 
-Only the first five proposals count, in submission order. Missing or malformed proposals score zero. The denominator is always five. For example, four valid proposals worth 100 points each and one missing proposal yield a task score of 80.
+assert len(ds) == 204
+task = next(row for row in ds if row["case_id"] == "DC-0061")
+print(task["case_id"], task["bom_file"])
+```
 
-|Output field|Meaning|
+## Running the agent
+
+### Prepare the inputs
+
+Give the agent only `task["task_instruction"]` and the BOM in Excel format. The instruction already includes `query`. Mount the file at `/app/data/bom.xlsx` using `bom_path` from the Hugging Face example or `task["bom_file"]` relative to the local repository root. Keep rubrics and rating examples outside the agent’s workspace.
+
+### Submit five ranked proposals
+
+Follow the task’s language and constraints. Rank the five proposals in order of preference. For each proposal, explain the design, costs and validation plan.
+
+- Describe the technical change and the steps needed to implement it.
+- Compare costs before and after the change. Include tooling and other expenses, calculate net savings and state whether they meet the target.
+- Flag assumptions that need verification and explain how to test each affected function.
+
+Write a UTF-8 JSON array of five objects to `/results/solutions.json`. Each object must contain exactly the six fields in the [submission template](examples/solutions.template.json).
+
+| Fields | Required value |
 |---|---|
-|`task_score`|Task score on a 0–100 scale|
-|`overall`|Task score divided by 100, on a 0–1 scale|
-|`function`|Mean Engineering Constraints score across five proposals, including the raw scores of well-formed proposals that fail the Proposal Validity checks|
-|`cost_reduction`|Mean Cost Reduction Strategy score across five proposals, also including raw scores for well-formed proposals that fail the Proposal Validity checks. This metric does not measure realized savings.|
+| `title`, `summary`, `current_state`, `problem_identification`, `solution` | A nonempty string for each field |
+| `implementation_steps` | A nonempty array of nonempty strings in execution order |
 
-### Output Validation and Scoring Examples
+Save each task’s output under its `case_id` before reusing the output path. For runs outside a container, update the paths in the instruction and validation command to match the local files.
 
-Evaluation has three steps. First, run `validate.py` to check the submission format. Next, a human reviewer or an independent judge model scores each proposal against every criterion. Finally, `score.py` aggregates the supplied ratings. Neither script judges the engineering quality of a proposal.
+## Running the evaluation
 
-Run the two independent examples below from the repository root. The first checks the submission template. The second uses synthetic ratings.
+Run the commands from the repository root.
+
+### 1. Validate the submission format
+
+```bash
+python3 evaluation/validate.py /results/solutions.json
+```
+
+### 2. Rate each proposal
+
+Give the designated judge model the task brief, BOM, proposals and rubrics. For each proposal, the model assigns one rating per rubric using the allowed levels. Save the ratings in `ratings.json` following the [example format](examples/ratings.json).
+
+### 3. Aggregate ratings
+
+```bash
+python3 evaluation/score.py ratings.json --full
+```
+
+The script aggregates the model’s ratings into proposal scores. It averages the five proposal scores for each task, then averages the task scores to produce the final benchmark score.
+
+Use `--full` to require all 204 tasks. Omit it to report results for a subset.
+
+### Scorer output
+
+| Field | Meaning |
+|---|---|
+| `mean_task_score` | Final score across all included tasks (0–100) |
+| `by_language` | Mean task score for each language |
+| `task_score` | Score for one task (0–100) |
+| `overall` | The same task score on a 0–1 scale, calculated as `task_score / 100`.  |
+| `function` | Mean engineering constraint rating across five proposals |
+| `cost_reduction` | Mean strategy rating across five proposals |
+
+Both `function` and `cost_reduction` retain ratings for well-formed proposals that fail a validity check. 
+### Optional example
+
+Check the submission template and test score aggregation with synthetic ratings. Neither command runs the judge model.
 
 ```bash
 python3 evaluation/validate.py examples/solutions.template.json
 python3 evaluation/score.py examples/ratings.json
 ```
 
-In the [sample ratings](examples/ratings.json), each `case_id` maps to an array of rating objects in submission order. Each object maps every rubric `id` to an allowed numeric score. Use `null` only for a missing or confirmed invalid proposal. Incomplete ratings or scores outside the allowed levels trigger an error.
-
-For a complete run, use `python3 evaluation/score.py ratings.json --full` to require all 204 tasks. `mean_task_score` weights each included task equally. `by_language` reports the mean for each language group.
-
-## Interpretation
-
-**Engineering scope.** A high score indicates that the proposal satisfies many of the stated criteria. Review ratings for individual engineering constraints for violations of essential requirements. The field `cost_reduction` reports the Cost Reduction Strategy score. A value of 0.8 does not imply 80% savings. Supplier quotes, prototype tests and production validation are needed to establish actual outcomes.
-
-**Input fidelity.** The text representation can omit formulas, layout and formatting. Report text-only agent runs separately from workbook runs. Record the evidence available to the reviewer as well as to the agent. If a cost claim depends on a formula missing from the text, consult the original workbook when available and document the relevant sheet and cells. Otherwise, flag the claim as unverified.
-
-**Comparability.** Report task coverage, tool access, judge settings and review procedures. Interpret language summaries in light of the different product mixes. Because the criteria are public, use separate unpublished cases for blind evaluations. The examples above demonstrate file handling and score aggregation. They provide no estimate of model performance or agreement between reviewers.
-
 ## License
 
-**Data and documentation**　The DeepCost Bench data files, task instructions, grading criteria, BOM workbooks, examples and both READMEs are licensed under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](LICENSE). You may share and adapt these materials for noncommercial purposes. When sharing, give appropriate credit, include a [link to the license](https://creativecommons.org/licenses/by-nc/4.0/) and indicate any changes. Commercial use requires separate permission.
+### Data and documentation
 
-**Evaluation scripts**　[evaluation/score.py](evaluation/score.py) and [evaluation/validate.py](evaluation/validate.py) are licensed under the [MIT License](evaluation/LICENSE), which permits commercial use. Retain the copyright and permission notices in all copies or substantial portions of the software. The MIT License applies only to these two scripts.
+The DeepCost Bench data files, task instructions, rubrics, BOM files, examples and both READMEs are licensed under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](LICENSE). You may share and adapt these materials for noncommercial purposes. When sharing, give appropriate credit, include a [link to the license](https://creativecommons.org/licenses/by-nc/4.0/) and indicate any changes. Commercial use requires separate permission.
+
+### Evaluation scripts
+
+[evaluation/score.py](evaluation/score.py) and [evaluation/validate.py](evaluation/validate.py) are licensed under the [MIT License](evaluation/LICENSE), which permits commercial use. Retain the copyright and permission notices in all copies or substantial portions of the software. The MIT License applies only to these two scripts.

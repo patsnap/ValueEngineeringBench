@@ -11,6 +11,8 @@ EngineeringAgentBench evaluates how AI agents solve real-world engineering tasks
 | --- | ---: | --- | --- | --- | --- |
 | [DeepCost](deepcost-bench/) | 204 | 150 Chinese, 54 English | Cost request and Excel BOM | Five ranked proposals per case | [🤗 View](https://huggingface.co/datasets/PatSnap/deepcost-bench) |
 
+**[📊 View DeepCost results and rankings for 18 model and agent framework combinations](deepcost-bench/README.md#evaluation-results)**
+
 For example, [DC-0061](deepcost-bench/asset/DC-0061_BOM.xlsx) asks for a 10% cost reduction on an outdoor air intake duct. A proposal should explain how the change affects airflow, sealing and weather resistance, and how to verify its savings.
 
 ## Data distribution
