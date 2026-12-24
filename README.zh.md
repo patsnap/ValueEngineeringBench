@@ -11,7 +11,7 @@ EngineeringAgentBench 评测 AI 智能体解决真实工程问题的能力。首
 | --- | ---: | --- | --- | --- | --- |
 | [DeepCost 家电降本](deepcost-bench/README.zh.md) | 204 | 中文 150，英文 54 | 降本需求和 Excel 物料清单 | 每题 5 个按推荐顺序排列的方案 | [🤗 查看](https://huggingface.co/datasets/PatSnap/deepcost-bench) |
 
-**[📊 查看 DeepCost 评测结果与排名（18 组模型与智能体框架组合）](deepcost-bench/README.zh.md#评测结果)**
+**[DeepCost Bench v1.0 评测结果](deepcost-bench/README.zh.md#评测结果)**
 
 以 [DC-0061](deepcost-bench/asset/DC-0061_BOM.xlsx) 为例，新风机室外进风管的成本需降低至少 10%。方案还需说明改动对通风、密封和耐候性的影响，以及如何验证节约额。
 
