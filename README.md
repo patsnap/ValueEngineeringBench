@@ -43,8 +43,14 @@ Each case averages five proposal scores, with zero for missing or invalid propos
 | [examples/](CostReduction/examples/) | Submission template and synthetic ratings |
 | [evaluation/](CostReduction/evaluation/) | Format validator and rating aggregator |
 
-## Release and license
+## Release
 
 This repository mirrors [PatSnap’s CostReduction snapshot](https://huggingface.co/datasets/PatSnap/CostReduction/tree/39ada4141a6bbf5ae522d6a7b58091dca14790d5). The scenario READMEs include an adapted judge prompt, updated paths and refreshed checksums. Run `python3 -m unittest discover -s tests -v` to verify the release and examples.
 
-Project code and root documentation use the [MIT license](LICENSE). CostReduction data, workbooks, examples and scenario documentation use [CC BY-NC 4.0](CostReduction/LICENSE). The [evaluation scripts](CostReduction/evaluation/LICENSE) use MIT. Retain attribution to PatSnap and identify modifications when redistributing the data. Engineering proposals require independent testing before production use.
+## License and disclaimer
+
+Project code and root documentation use the [MIT license](LICENSE). CostReduction data, workbooks, examples and scenario documentation use [CC BY-NC 4.0](CostReduction/LICENSE). The [evaluation scripts](CostReduction/evaluation/LICENSE) use MIT. Retain attribution to PatSnap and identify modifications when redistributing the data.
+
+VEB data and AI-generated proposals may contain errors or omissions. Scores do not certify product safety or guarantee savings. Independently review and test proposals before production use. Read the [full disclaimer](DISCLAIMER.md) before using VEB.
+
+Copyright (c) 2026 PatSnap.

@@ -45,8 +45,14 @@ CostReduction 仅提供测试集。中文和英文任务覆盖不同产品，题
 | [examples/](CostReduction/examples/) | 方案提交模板和模拟评分 |
 | [evaluation/](CostReduction/evaluation/) | 输出格式校验和评分汇总脚本 |
 
-## 版本与许可
+## 版本说明
 
 本仓库采用 [PatSnap 发布的 CostReduction 快照](https://huggingface.co/datasets/PatSnap/CostReduction/tree/39ada4141a6bbf5ae522d6a7b58091dca14790d5)。场景说明已调整文件名和路径，补充了评审提示词，并更新了校验值。执行 `python3 -m unittest discover -s tests -v` 可校验数据和示例。
 
-项目代码及根目录文档采用 [MIT](LICENSE)。CostReduction 数据、工作簿、示例和场景说明采用 [CC BY-NC 4.0](CostReduction/LICENSE)，[评分脚本](CostReduction/evaluation/LICENSE)采用 MIT。再分发数据时须保留 PatSnap 署名并注明修改。工程方案投入生产前需独立验证。
+## 许可和免责声明
+
+项目代码及根目录文档采用 [MIT](LICENSE)。CostReduction 数据、工作簿、示例和场景说明采用 [CC BY-NC 4.0](CostReduction/LICENSE)，[评分脚本](CostReduction/evaluation/LICENSE)采用 MIT。再分发数据时须保留 PatSnap 署名并注明修改。
+
+VEB 数据和 AI 生成的方案可能存在错误或遗漏。评测得分不能证明产品安全，也不保证实际降本效果。工程方案投入生产前须独立审查和测试。使用 VEB 前，请阅读[完整免责声明](DISCLAIMER.zh.md)。
+
+版权所有 (c) 2026 PatSnap。
